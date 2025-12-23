@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <JUCERPROJECT id="QEtgtB" name="SimpleEQ" projectType="audioplug" useAppConfig="0"
-              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" cppLanguageStandard="20">
   <MAINGROUP id="lXv0ov" name="SimpleEQ">
     <GROUP id="{F3023AC0-FB72-A14B-25FD-4B7D79463F2A}" name="Source">
       <FILE id="tfJocX" name="PluginProcessor.cpp" compile="1" resource="0"
