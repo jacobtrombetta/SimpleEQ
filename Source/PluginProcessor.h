@@ -106,37 +106,42 @@ private:
     }
     
     template<typename ChainType, typename CoefficientsType>
-    void updateCutFilter(ChainType& lowCut,
+    void updateCutFilter(ChainType& cut,
                          const CoefficientsType& cutCoefficients,
-                         const Slope& lowCutSlope)
+                         const Slope& cutSlope)
     {
-        lowCut.template setBypassed<0>(true);
-        lowCut.template setBypassed<1>(true);
-        lowCut.template setBypassed<2>(true);
-        lowCut.template setBypassed<3>(true);
+        cut.template setBypassed<0>(true);
+        cut.template setBypassed<1>(true);
+        cut.template setBypassed<2>(true);
+        cut.template setBypassed<3>(true);
         
-        switch(lowCutSlope) {
+        switch(cutSlope) {
             case Slope_48:
             {
-                update<3>(lowCut, cutCoefficients);
+                update<3>(cut, cutCoefficients);
             }
             case Slope_36:
             {
-                update<2>(lowCut, cutCoefficients);
+                update<2>(cut, cutCoefficients);
             }
             case Slope_24:
             {
-                update<1>(lowCut, cutCoefficients);
+                update<1>(cut, cutCoefficients);
             }
             case Slope_12:
             {
-                update<0>(lowCut, cutCoefficients);
+                update<0>(cut, cutCoefficients);
             }
                 
             default:
                 break;
         }
     }
+    
+    void updateLowCutFilter(const ChainSettings& chainSettings);
+    void updateHighCutFilter(const ChainSettings& chainSettings);
+    
+    void updateFilters();
     
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SimpleEQAudioProcessor)
