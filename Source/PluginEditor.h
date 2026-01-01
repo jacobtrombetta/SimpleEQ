@@ -46,6 +46,17 @@ private:
     CustomRotarySlider highCutFreqSlider;
     CustomRotarySlider lowCutSlopeSlider;
     CustomRotarySlider highCutSlopeSlider;
+    
+    using APVTS = juce::AudioProcessorValueTreeState;
+    using Attachement = APVTS::SliderAttachment;
+    
+    Attachement peakFreqSliderAttachement;
+    Attachement peakGainSliderAttachement;
+    Attachement peakQualitySliderAttachement;
+    Attachement lowCutFreqSliderAttachement;
+    Attachement highCutFreqSliderAttachement;
+    Attachement lowCutSlopeSliderAttachement;
+    Attachement highCutSlopeSliderAttachement;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SimpleEQAudioProcessorEditor)
 };
