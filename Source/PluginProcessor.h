@@ -47,6 +47,60 @@ void updateCoefficients(Coefficients &old, const Coefficients &replacements);
 
 Coefficients makePeakFilter(const ChainSettings& chainSettings, double sampleRate);
 
+template<int Index, typename ChainType, typename CoefficientsType>
+void update(ChainType& chain, const CoefficientsType& coefficients)
+{
+    updateCoefficients(chain.template get<Index>().coefficients, coefficients[Index]);
+    chain.template setBypassed<Index>(false);
+}
+
+template<typename ChainType, typename CoefficientsType>
+void updateCutFilter(ChainType& cut,
+                     const CoefficientsType& cutCoefficients,
+                     const Slope& cutSlope)
+{
+    cut.template setBypassed<0>(true);
+    cut.template setBypassed<1>(true);
+    cut.template setBypassed<2>(true);
+    cut.template setBypassed<3>(true);
+    
+    switch(cutSlope) {
+        case Slope_48:
+        {
+            update<3>(cut, cutCoefficients);
+        }
+        case Slope_36:
+        {
+            update<2>(cut, cutCoefficients);
+        }
+        case Slope_24:
+        {
+            update<1>(cut, cutCoefficients);
+        }
+        case Slope_12:
+        {
+            update<0>(cut, cutCoefficients);
+        }
+            
+        default:
+            break;
+    }
+}
+
+inline auto makeLowCutFilter(const ChainSettings& chainSettings, double sampleRate)
+{
+    return juce::dsp::FilterDesign<float>::designIIRHighpassHighOrderButterworthMethod(chainSettings.lowCutFreq,
+                                                                                       sampleRate,
+                                                                                                       (chainSettings.lowCutSlope + 1) * 2);
+}
+
+inline auto makeHighCutFilter(const ChainSettings& chainSettings, double sampleRate)
+{
+    return juce::dsp::FilterDesign<float>::designIIRLowpassHighOrderButterworthMethod(chainSettings.highCutFreq,
+                                                                                      sampleRate,
+                                                                                      (chainSettings.highCutSlope + 1) * 2);
+}
+
 //==============================================================================
 /**
 */
@@ -98,47 +152,6 @@ private:
     MonoChain leftChain, rightChain;
     
     void updatePeakFilter(const ChainSettings& chainSettings);
-    
-    template<int Index, typename ChainType, typename CoefficientsType>
-    void update(ChainType& chain, const CoefficientsType& coefficients)
-    {
-        updateCoefficients(chain.template get<Index>().coefficients, coefficients[Index]);
-        chain.template setBypassed<Index>(false);
-    }
-    
-    template<typename ChainType, typename CoefficientsType>
-    void updateCutFilter(ChainType& cut,
-                         const CoefficientsType& cutCoefficients,
-                         const Slope& cutSlope)
-    {
-        cut.template setBypassed<0>(true);
-        cut.template setBypassed<1>(true);
-        cut.template setBypassed<2>(true);
-        cut.template setBypassed<3>(true);
-        
-        switch(cutSlope) {
-            case Slope_48:
-            {
-                update<3>(cut, cutCoefficients);
-            }
-            case Slope_36:
-            {
-                update<2>(cut, cutCoefficients);
-            }
-            case Slope_24:
-            {
-                update<1>(cut, cutCoefficients);
-            }
-            case Slope_12:
-            {
-                update<0>(cut, cutCoefficients);
-            }
-                
-            default:
-                break;
-        }
-    }
-    
     void updateLowCutFilter(const ChainSettings& chainSettings);
     void updateHighCutFilter(const ChainSettings& chainSettings);
     
