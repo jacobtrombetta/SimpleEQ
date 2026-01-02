@@ -31,8 +31,6 @@ public:
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
-    
-    std::vector<juce::Component*> getComps();
 
 private:
     // This reference is provided as a quick way for your editor to
@@ -57,6 +55,10 @@ private:
     Attachement highCutFreqSliderAttachement;
     Attachement lowCutSlopeSliderAttachement;
     Attachement highCutSlopeSliderAttachement;
+    
+    std::vector<juce::Component*> getComps();
+    
+    MonoChain monoChain;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SimpleEQAudioProcessorEditor)
 };
