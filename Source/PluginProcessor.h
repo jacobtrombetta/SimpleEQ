@@ -16,6 +16,8 @@ struct Fifo
 {
     void prepare(int numChannels, int numSamples)
     {
+        static_assert( std::is_same_v<T, juce::AudioBuffer<float>>,
+                              "prepare(numChannels, numSamples) should only be used when the Fifo is holding juce::AudioBuffer<float>");
         for (auto& buffer : buffers)
         {
             buffer.setSize(numChannels,
@@ -24,6 +26,16 @@ struct Fifo
                            true,  // including the extra space?
                            true); // avoid reallocating if you can?
             buffer.clear();
+        }
+    }
+    void prepare(size_t numElements)
+    {
+        static_assert( std::is_same_v<T, std::vector<float>>,
+                              "prepare(numElements) should only be used when the Fifo is holding std::vector<float>");
+        for( auto& buffer : buffers )
+        {
+            buffer.clear();
+            buffer.resize(numElements, 0);
         }
     }
     bool push(const T& t)
@@ -72,7 +84,7 @@ struct SingleChannelSampleFifo
     void update(const BlockType& buffer)
     {
         jassert(prepared.get());
-        jassert(buffer.getNumChannelse() > channelToUse);
+        jassert(buffer.getNumChannels() > channelToUse);
         auto* channelPtr = buffer.getReadPointer(channelToUse);
         
         for (int i = 0; i < buffer.getNumSamples(); ++i)
@@ -96,7 +108,7 @@ struct SingleChannelSampleFifo
         prepared.set(true);
     }
     //==============================================================================
-    int getNumCompleteBufferesAvailable() const { return audioBufferFifo.getNumAvalibleForReading(); }
+    int getNumCompleteBufferesAvailable() const { return audioBufferFifo.getNumAvailableForReading(); }
     bool isPrepared() const { return prepared.get(); }
     int getSize() const { return size.get(); }
     //==============================================================================
